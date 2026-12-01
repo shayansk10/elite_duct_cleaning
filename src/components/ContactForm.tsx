@@ -95,14 +95,14 @@ export default function ContactForm() {
         setSubmitting(false);
         setSuccess(true);
 
-        // Track GA event if submitted with November Offer
+        // Track GA event if submitted with December Offer
         if (
           formData.additional_details &&
-          formData.additional_details.includes("November Special Offer")
+          formData.additional_details.includes("December Winter Home Refresh Special")
         ) {
           if (typeof window !== "undefined" && typeof (window as any).gtag === "function") {
-            (window as any).gtag("event", "november_offer_form_submitted", {
-              offer_name: "November Special Offer $178",
+            (window as any).gtag("event", "december_offer_form_submitted", {
+              offer_name: "December Winter Home Refresh Special $178",
               total_price: 178,
               event_category: "Promotions",
               event_label: "Contact Form Submission",

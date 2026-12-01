@@ -3,7 +3,7 @@ import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import Services from "./components/Services";
 import NovemberOfferBanner from "./components/NovemberOfferBanner";
-import NovemberOfferModal, { NOVEMBER_OFFER_NOTE } from "./components/NovemberOfferModal";
+import NovemberOfferModal, { DECEMBER_OFFER_NOTE } from "./components/NovemberOfferModal";
 import WhyChooseUs from "./components/WhyChooseUs";
 import BeforeAfter from "./components/BeforeAfter";
 import Process from "./components/Process";
@@ -13,7 +13,7 @@ import FAQ from "./components/FAQ";
 import ContactForm from "./components/ContactForm";
 import Footer from "./components/Footer";
 import FloatingCTA from "./components/FloatingCTA";
-import EstimateModal from "./components/EstimateModal";
+import EstimateModal, { BookingSource } from "./components/EstimateModal";
 import PrivacyPolicy from "./components/PrivacyPolicy";
 import TermsOfService from "./components/TermsOfService";
 import { ThemeProvider } from "./context/ThemeContext";
@@ -21,6 +21,7 @@ import { ThemeProvider } from "./context/ThemeContext";
 export default function App() {
   const [modalOpen, setModalOpen] = useState(false);
   const [modalServiceId, setModalServiceId] = useState("");
+  const [modalBookingSource, setModalBookingSource] = useState<BookingSource>("regular");
   const [modalInitialDetails, setModalInitialDetails] = useState("");
   const [currentPage, setCurrentPage] = useState<"home" | "privacy" | "terms">("home");
   const isFirstRender = useRef(true);
@@ -67,20 +68,26 @@ export default function App() {
     return () => window.removeEventListener("hashchange", handleHashChange);
   }, []);
 
-  const handleOpenModal = (serviceId: string = "", initialDetails: string = "") => {
+  const handleOpenModal = (
+    serviceId: string = "",
+    bookingSource: BookingSource = "regular",
+    initialDetails: string = ""
+  ) => {
     setModalServiceId(serviceId);
-    setModalInitialDetails(initialDetails);
+    setModalBookingSource(bookingSource);
+    setModalInitialDetails(bookingSource === "offer" ? initialDetails : "");
     setModalOpen(true);
   };
 
   const handleCloseModal = () => {
     setModalOpen(false);
     setModalServiceId("");
+    setModalBookingSource("regular");
     setModalInitialDetails("");
   };
 
-  const handleClaimNovemberOffer = () => {
-    handleOpenModal("Air Duct Cleaning", NOVEMBER_OFFER_NOTE);
+  const handleClaimDecemberOffer = () => {
+    handleOpenModal("Air Duct Cleaning", "offer", DECEMBER_OFFER_NOTE);
   };
 
   const handleGoHome = () => {
@@ -93,7 +100,7 @@ export default function App() {
     <ThemeProvider>
       <div className="relative min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans transition-colors duration-200">
         {/* 1. Sticky Navigation Header */}
-        <Navbar onOpenEstimateModal={() => handleOpenModal("")} />
+        <Navbar onOpenEstimateModal={() => handleOpenModal("", "regular")} />
 
         {/* 2. Main Content Sections */}
         <main className="flex-grow">
@@ -104,13 +111,13 @@ export default function App() {
           ) : (
             <>
               {/* Hero Section */}
-              <Hero onOpenEstimateModal={() => handleOpenModal("")} />
+              <Hero onOpenEstimateModal={() => handleOpenModal("", "regular")} />
 
               {/* Services Showcase Grid */}
-              <Services onOpenEstimateModal={(id) => handleOpenModal(id)} />
+              <Services onOpenEstimateModal={(id) => handleOpenModal(id || "", "regular")} />
 
-              {/* In-Page November Special Offer Banner */}
-              <NovemberOfferBanner onClaim={handleClaimNovemberOffer} />
+              {/* In-Page December Winter Special Offer Banner */}
+              <NovemberOfferBanner onClaim={handleClaimDecemberOffer} />
 
               {/* Why Choose Us Trust Pillars */}
               <WhyChooseUs />
@@ -140,19 +147,20 @@ export default function App() {
         <Footer />
 
         {/* 4. Floating Action & Quick-Response CTAs (WhatsApp & Mobile Bar) */}
-        <FloatingCTA onOpenEstimateModal={() => handleOpenModal("")} />
+        <FloatingCTA onOpenEstimateModal={() => handleOpenModal("", "regular")} />
 
         {/* 5. Free Estimate Questionnaire Dialog Popup */}
         <EstimateModal
           isOpen={modalOpen}
           onClose={handleCloseModal}
           preselectedServiceId={modalServiceId}
+          bookingSource={modalBookingSource}
           initialDetails={modalInitialDetails}
         />
 
-        {/* 6. Automatic November Offer Popup */}
+        {/* 6. Automatic December Offer Popup */}
         {currentPage === "home" && (
-          <NovemberOfferModal onClaim={handleClaimNovemberOffer} />
+          <NovemberOfferModal onClaim={handleClaimDecemberOffer} />
         )}
       </div>
     </ThemeProvider>

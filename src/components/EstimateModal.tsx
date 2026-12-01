@@ -3,12 +3,16 @@ import { motion, AnimatePresence } from "motion/react";
 import { X, Calendar, CheckCircle2, ShieldCheck, ArrowRight } from "lucide-react";
 import emailjs from "@emailjs/browser";
 import { SERVICES_DATA, COMPANY_INFO } from "../data";
+import { DECEMBER_OFFER_NOTE } from "./NovemberOfferModal";
 import AppointmentDatePicker, { isSaturdayDate, parseLocalDate } from "./AppointmentDatePicker";
+
+export type BookingSource = "offer" | "regular";
 
 interface EstimateModalProps {
   isOpen: boolean;
   onClose: () => void;
   preselectedServiceId?: string;
+  bookingSource?: BookingSource;
   initialDetails?: string;
 }
 
@@ -16,6 +20,7 @@ export default function EstimateModal({
   isOpen,
   onClose,
   preselectedServiceId = "",
+  bookingSource = "regular",
   initialDetails = "",
 }: EstimateModalProps) {
   const formRef = useRef<HTMLFormElement>(null);
@@ -35,25 +40,39 @@ export default function EstimateModal({
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Sync state if modal is loaded with specific preselection or details
+  // Initialize or reset booking session state cleanly whenever modal opens or closes
   React.useEffect(() => {
+    if (!isOpen) {
+      setError(null);
+      setSuccess(false);
+      setSubmitting(false);
+      setFormData((prev) => ({
+        ...prev,
+        service_required: "",
+        additional_details: "",
+      }));
+      return;
+    }
+
+    let resolvedService = "";
     if (preselectedServiceId) {
       const match = SERVICES_DATA.find(
         (s) => s.id === preselectedServiceId || s.title.toLowerCase() === preselectedServiceId.toLowerCase()
       );
-      setFormData((prev) => ({
-        ...prev,
-        service_required: match ? match.title : preselectedServiceId,
-        additional_details: initialDetails ? initialDetails : prev.additional_details,
-      }));
-    } else {
-      setFormData((prev) => ({
-        ...prev,
-        service_required: "",
-        additional_details: initialDetails ? initialDetails : prev.additional_details,
-      }));
+      resolvedService = match ? match.title : preselectedServiceId;
     }
-  }, [preselectedServiceId, initialDetails, isOpen]);
+
+    const resolvedNotes =
+      bookingSource === "offer" ? initialDetails || DECEMBER_OFFER_NOTE : "";
+
+    setError(null);
+    setSuccess(false);
+    setFormData((prev) => ({
+      ...prev,
+      service_required: resolvedService,
+      additional_details: resolvedNotes,
+    }));
+  }, [isOpen, bookingSource, preselectedServiceId, initialDetails]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -100,14 +119,14 @@ export default function EstimateModal({
         setSubmitting(false);
         setSuccess(true);
 
-        // Track GA event if user submitted with the November Offer
+        // Track GA event if user submitted with the December Offer
         if (
           formData.additional_details &&
-          formData.additional_details.includes("November Special Offer")
+          formData.additional_details.includes("December Winter Home Refresh Special")
         ) {
           if (typeof window !== "undefined" && typeof (window as any).gtag === "function") {
-            (window as any).gtag("event", "november_offer_form_submitted", {
-              offer_name: "November Special Offer $178",
+            (window as any).gtag("event", "december_offer_form_submitted", {
+              offer_name: "December Winter Home Refresh Special $178",
               total_price: 178,
               event_category: "Promotions",
               event_label: "Estimate Modal Submission",
@@ -126,9 +145,22 @@ export default function EstimateModal({
     }
   };
 
+  const handleClose = () => {
+    setError(null);
+    setSuccess(false);
+    setSubmitting(false);
+    setFormData((prev) => ({
+      ...prev,
+      service_required: "",
+      additional_details: "",
+    }));
+    onClose();
+  };
+
   const handleReset = () => {
     setSuccess(false);
     setError(null);
+    setSubmitting(false);
     setFormData({
       name: "",
       phone: "",
@@ -152,7 +184,7 @@ export default function EstimateModal({
             initial={{ opacity: 0 }}
             animate={{ opacity: 0.6 }}
             exit={{ opacity: 0 }}
-            onClick={onClose}
+            onClick={handleClose}
             className="fixed inset-0 bg-slate-950 z-50 pointer-events-auto"
           />
 
@@ -167,7 +199,7 @@ export default function EstimateModal({
             >
               {/* Close Button */}
               <button
-                onClick={onClose}
+                onClick={handleClose}
                 className="absolute top-4 right-4 sm:top-5 sm:right-5 h-8 w-8 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center justify-center z-10 transition-colors cursor-pointer"
                 aria-label="Close estimate modal"
               >

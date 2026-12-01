@@ -9,8 +9,8 @@ export default function NovemberOfferBanner({ onClaim }: NovemberOfferBannerProp
   const handleClaim = () => {
     // Track GA event for banner claim
     if (typeof window !== "undefined" && typeof (window as any).gtag === "function") {
-      (window as any).gtag("event", "november_offer_claimed", {
-        offer_name: "November Special Offer $178",
+      (window as any).gtag("event", "december_offer_claimed", {
+        offer_name: "December Winter Home Refresh Special $178",
         source: "banner",
         event_category: "Promotions",
       });
@@ -37,18 +37,18 @@ export default function NovemberOfferBanner({ onClaim }: NovemberOfferBannerProp
                 <div className="flex flex-wrap items-center gap-2.5">
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider font-mono bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
                     <Flame className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-                    🔥 NOVEMBER SPECIAL
+                    DECEMBER WINTER SPECIAL
                   </span>
                   <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider font-mono bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                     SAVE $50
                   </span>
-                  <span className="text-xs font-mono font-medium text-slate-500 dark:text-slate-400">
-                    Limited Autumn Allocation
+                  <span className="text-xs font-mono font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+                    GET YOUR HOME WINTER-READY!
                   </span>
                 </div>
 
                 <h2 className="text-2xl sm:text-3xl lg:text-4xl font-display font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight">
-                  Complete Duct & Dryer Vent Revitalization
+                  December Winter Home Refresh Special
                 </h2>
 
                 <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed max-w-2xl">
@@ -130,7 +130,7 @@ export default function NovemberOfferBanner({ onClaim }: NovemberOfferBannerProp
 
                   <div className="py-6">
                     <span className="text-xs font-mono uppercase tracking-widest text-amber-400 font-bold block mb-1">
-                      NOVEMBER OFFER TOTAL
+                      DECEMBER SPECIAL TOTAL
                     </span>
                     <div className="flex items-baseline justify-center sm:justify-start gap-2">
                       <span className="text-sm font-bold font-mono text-blue-400 uppercase">
@@ -151,7 +151,7 @@ export default function NovemberOfferBanner({ onClaim }: NovemberOfferBannerProp
                     onClick={handleClaim}
                     className="w-full flex items-center justify-center gap-2.5 py-4 px-6 rounded-2xl bg-gradient-to-r from-blue-500 via-blue-600 to-indigo-600 hover:from-blue-400 hover:to-indigo-500 text-white font-extrabold text-sm sm:text-base tracking-wide shadow-lg shadow-blue-600/30 active:scale-98 transition-all cursor-pointer"
                   >
-                    <span>CLAIM NOVEMBER OFFER</span>
+                    <span>CLAIM DECEMBER OFFER</span>
                     <ArrowRight className="w-5 h-5" />
                   </button>
 
